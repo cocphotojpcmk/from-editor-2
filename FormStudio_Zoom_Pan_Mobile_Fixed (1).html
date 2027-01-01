@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FormStudio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Caveat:wght@500&family=Homemade+Apple&family=Kalam&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1120;--bg2:#1b2150;--card:#171b31;--card2:#20264a;--line:#2c3358;--txt:#eef0ff;--mut:#9aa3cc;--ac:#6c7bff;--ac2:#b06cff;--red:#ff5d73}
+[data-theme=light]{--bg:#f3f5ff;--bg2:#dfe4ff;--card:#fff;--card2:#eef0fb;--line:#d7dcf2;--txt:#161a33;--mut:#6a7197}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,'Noto Sans Bengali',sans-serif;color:var(--txt);min-height:100vh;background:radial-gradient(circle at 15% 0,var(--bg2),var(--bg) 60%) fixed}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;max-width:1300px;margin:auto}
+.brand{display:flex;gap:12px;align-items:center}.lg{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 8px 24px #6c7bff55}
+.brand b{font-size:19px;font-weight:800}.brand small{display:block;color:var(--mut);font-size:12px}.hr{display:flex;gap:8px}
+main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:0 24px 32px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:0 12px 24px}header{padding:14px 12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 40px #0000002a}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button,select,input{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 13px;outline:none}
+button{cursor:pointer;transition:.15s}button:hover{border-color:var(--ac)}button:active{transform:scale(.97)}
+button.pri{background:linear-gradient(90deg,var(--ac),var(--ac2));border:0;color:#fff;font-weight:600}
+button.warn{color:var(--red)}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+input:focus,select:focus{border-color:var(--ac)}
+#stage{display:flex;justify-content:flex-start;align-items:flex-start;min-height:440px;border:2px dashed var(--line);border-radius:14px;overflow:auto;padding:10px;position:relative;touch-action:pan-x pan-y}
+#stage.over{border-color:var(--ac);background:#6c7bff14}
+#hint{color:var(--mut);text-align:center;padding:30px;line-height:1.7;margin:auto}#hint .big{font-size:42px;display:block}
+canvas{display:block;max-width:none;height:auto;border-radius:8px;touch-action:none;box-shadow:0 8px 30px #0006;flex-shrink:0}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px;font-weight:600}
+aside input[type=text],aside select{width:100%}input[type=range]{width:100%;padding:0;accent-color:var(--ac)}input[type=color]{width:46px;height:38px;padding:2px;cursor:pointer}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sw i{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row button{flex:1}
+#list{list-style:none;margin:0;padding:0;max-height:170px;overflow:auto}
+#list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+#list li:hover{background:var(--card2)}#list li.sel{background:var(--card2);outline:1px solid var(--ac)}
+#list li span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#list li b{color:var(--red);padding:0 6px;font-size:16px}
+.tip{color:var(--mut);font-size:12px;line-height:1.6;margin:14px 0 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ac);color:#fff;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;font-weight:600;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.zoom-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.zoom-controls button{font-weight:700;min-width:42px}#zoomValue{min-width:55px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><div class="lg">✎</div><div><b>FormStudio</b><small data-i="sub"></small></div></div>
+<div class="hr"><button id="theme" title="Theme">◐</button><select id="lang"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+</header>
+<main>
+<section class="card">
+<div class="bar">
+<button class="pri" id="up" data-i="up"></button><button id="cam" data-i="cam"></button>
+<button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button>
+<button class="warn" id="clear" data-i="clear"></button>
+<select id="fmt"><option value="png">PNG</option><option value="jpeg">JPG</option></select>
+<button class="pri" id="dl" data-i="dl"></button>
+</div>
+<div class="zoom-controls">
+<button id="zoomOut" title="Zoom out">−</button><span id="zoomValue">100%</span>
+<button id="zoomIn" title="Zoom in">+</button><button id="zoomReset">100%</button>
+<button id="fitScreen">Fit Screen</button><button id="zoomMode">🔍 Zoom OFF</button><button id="panMode">✋ Pan</button>
+</div>
+<input type="file" id="file" accept="image/*" hidden><input type="file" id="camf" accept="image/*" capture="environment" hidden>
+<div id="stage"><div id="hint"><span class="big">🖼</span><span data-i="hint"></span></div><canvas id="cv" hidden></canvas></div>
+</section>
+<aside class="card">
+<label data-i="lText"></label><input type="text" id="txt" data-p="ph">
+<label data-i="lFont"></label>
+<select id="font"><option value="'Caveat'" data-i="f0"></option><option value="'Homemade Apple'" data-i="f1"></option><option value="'Kalam'" data-i="f2"></option><option value="'Inter'" data-i="f3"></option><option value="'Courier New'" data-i="f4"></option></select>
+<div class="row" style="margin-top:8px"><button id="bold"><b>B</b></button><button id="ital"><i>I</i></button></div>
+<label><span data-i="lSize"></span> <span id="sv">36</span></label><input type="range" id="size" min="10" max="160" value="36">
+<label><span data-i="lRot"></span> <span id="rv">0</span>°</label><input type="range" id="rot" min="-180" max="180" value="0">
+<label data-i="lOp"></label><input type="range" id="op" min="20" max="100" value="100">
+<label data-i="lCol"></label>
+<div class="sw"><input type="color" id="col" value="#0b2a8a"><i style="background:#0b2a8a" data-c="#0b2a8a"></i><i style="background:#111111" data-c="#111111"></i><i style="background:#c0262d" data-c="#c0262d"></i><i style="background:#13795b" data-c="#13795b"></i><i style="background:#ffffff" data-c="#ffffff"></i></div>
+<div class="row"><button id="dup" data-i="dup" title="Duplicate (Ctrl+D)"></button><button class="warn" id="del" data-i="del"></button></div>
+<label data-i="lList"></label><ul id="list"></ul><p class="tip" data-i="tip"></p>
+</aside>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const I={
+en:{sub:'Photo Text Editor',up:'Upload Image',cam:'Use Camera',clear:'Clear All Text',dl:'Download',hint:'Drag a photo here, paste it, or press Upload, then click the photo to add text',lText:'Text',lFont:'Font',lSize:'Size',lRot:'Rotate',lOp:'Opacity',lCol:'Color',dup:'Duplicate',del:'Delete',lList:'Your texts',ph:'Type your text here...',f0:'Handwriting',f1:'Pen script',f2:'Kalam',f3:'Clean',f4:'Typewriter',tip:'Click photo to add text. Select and drag text to move. Use the corner handle to resize. Pan mode lets you move the zoomed image. Ctrl+Z to undo.',saved:'Saved',nophoto:'Add a photo first',cleared:'All text cleared',ask:'Delete all text?',empty:'Nothing yet',copy:'Duplicated',deleted:'Deleted'},
+bn:{sub:'ছবিতে লেখার এডিটর',up:'ছবি আপলোড',cam:'ক্যামেরা',clear:'সব লেখা মুছুন',dl:'ডাউনলোড',hint:'ছবি এখানে ড্র্যাগ করুন, পেস্ট করুন বা আপলোড চাপুন। তারপর ছবিতে ক্লিক করে লেখা বসান।',lText:'লেখা',lFont:'ফন্ট',lSize:'সাইজ',lRot:'ঘোরানো',lOp:'অস্বচ্ছতা',lCol:'রং',dup:'কপি',del:'ডিলিট',lList:'আপনার লেখাগুলো',ph:'এখানে লিখুন...',f0:'হাতের লেখা',f1:'কলমের লেখা',f2:'কালাম',f3:'সাদামাটা',f4:'টাইপরাইটার',tip:'ছবিতে ক্লিক করলে লেখা বসবে। লেখায় ক্লিক করে সরান। কোণার হ্যান্ডেল দিয়ে বড়-ছোট করুন। Pan চালু করে জুম করা ছবি সরান। Ctrl+Z দিয়ে Undo করুন।',saved:'সেভ হয়েছে',nophoto:'আগে ছবি দিন',cleared:'সব লেখা মুছে গেছে',ask:'সব লেখা মুছে ফেলবেন?',empty:'এখনো কিছু নেই',copy:'কপি হয়েছে',deleted:'মুছে গেছে'}
+};
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+let lang=store.get('fsLang','en');
+const T=k=>I[lang][k];
+function setLang(l){
+lang=l;store.set('fsLang',l);document.documentElement.lang=l;$('lang').value=l;
+document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=T(e.dataset.i)});
+document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=T(e.dataset.p));renderList();
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1700)}
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+let img=null,items=[],sel=-1,drag=null,hist=[],fut=[],zoom=1,pan=false;
+const fnt=t=>(t.i?'italic ':'')+(t.b?'700 ':'400 ')+t.s+'px '+t.f+",'Noto Sans Bengali',sans-serif";
+function snap(){hist.push(JSON.stringify(items));if(hist.length>80)hist.shift();fut=[]}
+function undo(){if(!hist.length)return;fut.push(JSON.stringify(items));items=JSON.parse(hist.pop());sel=-1;refresh()}
+function redo(){if(!fut.length)return;hist.push(JSON.stringify(items));items=JSON.parse(fut.pop());sel=-1;refresh()}
+function baseWidth(){return img?Math.min(img.width,Math.max(200,stage.clientWidth-24)):0}
+function updateZoom(){
+if(!img)return;
+const w=baseWidth()*zoom;
+cv.style.width=w+'px';cv.style.height=(img.height*(w/img.width))+'px';
+$('zoomValue').textContent=Math.round(zoom*100)+'%';draw();
+}
+function changeZoom(v,clientX,clientY){
+if(!img)return;
+const old=zoom,rect=cv.getBoundingClientRect();
+const anchorX=clientX==null?stage.clientWidth/2:clientX-rect.left;
+const anchorY=clientY==null?stage.clientHeight/2:clientY-rect.top;
+const ratio=Math.max(.25,Math.min(4,v))/old;
+zoom=Math.max(.10,Math.min(5,v));updateZoom();
+stage.scrollLeft+=(anchorX*ratio-anchorX);stage.scrollTop+=(anchorY*ratio-anchorY);
+}
+function fitScreen(){if(!img)return;const availableW=Math.max(120,stage.clientWidth-24);const availableH=Math.max(120,stage.clientHeight-24);const base=Math.min(img.width,Math.max(200,stage.clientWidth-24));zoom=Math.max(.10,Math.min(5,Math.min(availableW/img.width,availableH/img.height,1)*img.width/base));stage.scrollLeft=0;stage.scrollTop=0;updateZoom()}
+function load(f){
+if(!f)return;
+if(!f.type||!f.type.startsWith('image/')){toast(lang==='bn'?'সঠিক ছবি ফাইল নির্বাচন করুন':'Please choose a valid image file');return}
+const im=new Image();const url=URL.createObjectURL(f);
+im.onload=()=>{img=im;cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.hidden=false;$('hint').hidden=true;items=[];sel=-1;hist=[];fut=[];zoom=1;fitScreen();refresh();URL.revokeObjectURL(url)};
+im.onerror=()=>{URL.revokeObjectURL(url);toast(lang==='bn'?'ছবিটি খোলা যায়নি':'Could not load image')};im.src=url;
+}
+const k=()=>cv.width/cv.getBoundingClientRect().width;
+function width(t){ctx.font=fnt(t);return ctx.measureText(t.t).width}
+function draw(out=false){
+if(!img)return;ctx.setLineDash([]);ctx.globalAlpha=1;ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0);
+items.forEach((t,i)=>{ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.r*Math.PI/180);ctx.globalAlpha=t.o/100;ctx.fillStyle=t.c;ctx.font=fnt(t);ctx.textBaseline='middle';ctx.fillText(t.t,0,0);
+if(!out&&i===sel){const w=ctx.measureText(t.t).width,u=k();ctx.globalAlpha=1;ctx.strokeStyle='#6c7bff';ctx.lineWidth=2*u;ctx.setLineDash([6*u,4*u]);ctx.strokeRect(-5*u,-t.s/2-5*u,w+10*u,t.s+10*u);ctx.setLineDash([]);ctx.fillStyle='#6c7bff';ctx.fillRect(w+u,t.s/2+u,10*u,10*u);ctx.beginPath();ctx.arc(w+5*u,-t.s/2-5*u,10*u,0,Math.PI*2);ctx.fillStyle='#ff5d73';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(w+u,-t.s/2-9*u);ctx.lineTo(w+9*u,-t.s/2-u);ctx.moveTo(w+9*u,-t.s/2-9*u);ctx.lineTo(w+u,-t.s/2-u);ctx.stroke()}
+ctx.restore()});
+}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+function local(p,t){const a=-t.r*Math.PI/180,dx=p.x-t.x,dy=p.y-t.y;return{x:dx*Math.cos(a)-dy*Math.sin(a),y:dx*Math.sin(a)+dy*Math.cos(a)}}
+function hitText(p){for(let i=items.length-1;i>=0;i--){const t=items[i],l=local(p,t),w=width(t);if(l.x>=-8&&l.x<=w+8&&Math.abs(l.y)<=t.s/2+8)return i}return -1}
+function fillPanel(t){$('txt').value=t.t;$('font').value=t.f;$('size').value=t.s;$('sv').textContent=Math.round(t.s);$('rot').value=t.r;$('rv').textContent=t.r;$('op').value=t.o;$('col').value=t.c;$('bold').classList.toggle('on',!!t.b);$('ital').classList.toggle('on',!!t.i)}
+function refresh(){draw();renderList();if(sel>=0&&items[sel])fillPanel(items[sel]);else{$('bold').classList.toggle('on',false);$('ital').classList.toggle('on',false)}}
+cv.addEventListener('pointerdown',e=>{
+if(!img||e.isPrimary===false)return;if(e.pointerType==='touch'&&zoomMode)return;
+if(pan){e.preventDefault();drag={mode:'pan',sx:e.clientX,sy:e.clientY,sl:stage.scrollLeft,st:stage.scrollTop};try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.style.cursor='grabbing';return}
+const p=pos(e),u=k();
+if(sel>=0){const t=items[sel],l=local(p,t),w=width(t);
+if(Math.hypot(l.x-(w+5*u),l.y+t.s/2+5*u)<=14*u){snap();items.splice(sel,1);sel=-1;refresh();toast(T('deleted'));return}
+if(Math.abs(l.x-(w+6*u))<=12*u&&Math.abs(l.y-(t.s/2+6*u))<=12*u){snap();drag={mode:'size',w0:Math.max(w,20),s0:t.s};cv.setPointerCapture(e.pointerId);return}}
+const i=hitText(p);
+if(i>=0){sel=i;snap();drag={mode:'move',dx:p.x-items[i].x,dy:p.y-items[i].y};cv.setPointerCapture(e.pointerId);fillPanel(items[i])}
+else if($('txt').value.trim()){snap();items.push({t:$('txt').value,x:p.x,y:p.y,s:+$('size').value,f:$('font').value,c:$('col').value,r:+$('rot').value,o:+$('op').value,b:$('bold').classList.contains('on'),i:$('ital').classList.contains('on')});sel=items.length-1}
+else sel=-1;refresh();
+});
+cv.addEventListener('pointermove',e=>{
+if(!drag)return;
+if(drag.mode==='pan'){e.preventDefault();stage.scrollLeft=drag.sl-(e.clientX-drag.sx);stage.scrollTop=drag.st-(e.clientY-drag.sy);return}
+if(sel<0)return;const p=pos(e),t=items[sel];
+if(drag.mode==='move'){t.x=p.x-drag.dx;t.y=p.y-drag.dy}
+else{const l=local(p,t);t.s=Math.max(10,Math.min(400,drag.s0*Math.max(l.x,10)/drag.w0));$('size').value=Math.min(160,t.s);$('sv').textContent=Math.round(t.s)}
+draw();
+});
+cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor=pan?'grab':'default';renderList()});
+cv.addEventListener('pointercancel',()=>{drag=null;cv.style.cursor=pan?'grab':'default'});
+cv.addEventListener('lostpointercapture',()=>{drag=null});
+cv.addEventListener('dblclick',()=>{$('txt').focus();$('txt').select()});
+let on=false;
+function ctl(fn){return e=>{if(sel<0)return;if(!on){snap();on=true}fn(items[sel],e);draw();renderList()}}
+document.addEventListener('change',()=>on=false);
+$('txt').addEventListener('input',ctl((t,e)=>t.t=e.target.value));
+$('font').addEventListener('change',ctl((t,e)=>t.f=e.target.value));
+$('size').addEventListener('input',ctl((t,e)=>{t.s=+e.target.value;$('sv').textContent=t.s}));
+$('rot').addEventListener('input',ctl((t,e)=>{t.r=+e.target.value;$('rv').textContent=t.r}));
+$('op').addEventListener('input',ctl((t,e)=>t.o=+e.target.value));
+$('col').addEventListener('input',ctl((t,e)=>t.c=e.target.value));
+$('bold').onclick=()=>{$('bold').classList.toggle('on');if(sel>=0){snap();items[sel].b=$('bold').classList.contains('on');draw()}};
+$('ital').onclick=()=>{$('ital').classList.toggle('on');if(sel>=0){snap();items[sel].i=$('ital').classList.contains('on');draw()}};
+document.querySelectorAll('.sw i').forEach(s=>s.onclick=()=>{$('col').value=s.dataset.c;if(sel>=0){snap();items[sel].c=s.dataset.c;draw()}});
+function del(){if(sel<0)return;snap();items.splice(sel,1);sel=-1;$('txt').value='';refresh();toast(T('deleted'))}
+$('del').onclick=del;
+$('dup').onclick=()=>{if(sel<0)return;snap();const c=JSON.parse(JSON.stringify(items[sel]));c.x+=24;c.y+=24;items.push(c);sel=items.length-1;refresh();toast(T('copy'))};
+$('clear').onclick=()=>{if(!items.length)return;if(confirm(T('ask'))){snap();items=[];sel=-1;refresh();toast(T('cleared'))}};
+$('undo').onclick=undo;$('redo').onclick=redo;
+function renderList(){const ul=$('list');ul.innerHTML='';if(!items.length){const li=document.createElement('li');li.style.cssText='color:var(--mut);cursor:default';li.textContent=T('empty');ul.append(li);return}
+items.forEach((t,i)=>{const li=document.createElement('li');if(i===sel)li.className='sel';const s=document.createElement('span');s.textContent=t.t;const b=document.createElement('b');b.textContent='×';b.onclick=e=>{e.stopPropagation();snap();items.splice(i,1);sel=-1;$('txt').value='';refresh();toast(T('deleted'))};li.onclick=()=>{sel=i;refresh()};li.append(s,b);ul.append(li)})}
+$('up').onclick=()=>$('file').click();$('cam').onclick=()=>$('camf').click();
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('camf').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('dl').onclick=()=>{
+if(!img)return toast(T('nophoto'));
+const keep=sel;sel=-1;draw(true);
+const f=$('fmt').value,a=document.createElement('a');
+if(f==='jpeg'){const exportCanvas=document.createElement('canvas');exportCanvas.width=cv.width;exportCanvas.height=cv.height;const ex=exportCanvas.getContext('2d');ex.fillStyle='#ffffff';ex.fillRect(0,0,exportCanvas.width,exportCanvas.height);ex.drawImage(cv,0,0);a.href=exportCanvas.toDataURL('image/jpeg',0.95)}else{a.href=cv.toDataURL('image/png')}
+a.download='formstudio.'+(f==='jpeg'?'jpg':'png');try{a.click();toast(T('saved'))}catch(err){toast(lang==='bn'?'ডাউনলোড করা যায়নি':'Download failed')}finally{sel=keep;draw()}
+};
+$('zoomIn').onclick=()=>changeZoom(zoom+.25);
+$('zoomOut').onclick=()=>changeZoom(zoom-.25);
+$('zoomReset').onclick=()=>changeZoom(1);
+$('fitScreen').onclick=fitScreen;
+$('zoomMode').onclick=()=>{
+ zoomMode=!zoomMode;
+ $('zoomMode').classList.toggle('on',zoomMode);
+ $('zoomMode').textContent=zoomMode?'🔍 Zoom ON':'🔍 Zoom OFF';
+};
+$('panMode').onclick=()=>{
+ pan=!pan;
+ $('panMode').classList.toggle('on',pan);
+ $('panMode').textContent=pan?'✋ Pan ON':'✋ Pan';
+ cv.style.cursor=pan?'grab':'default';
+};
+addEventListener('resize',()=>{if(img)updateZoom()});
+cv.addEventListener('wheel',e=>{
+ if(!img||!zoomMode)return;
+ e.preventDefault();
+ changeZoom(zoom+(e.deltaY<0?.15:-.15),e.clientX,e.clientY);
+},{passive:false});
+let pointers=new Map(),pinch=null;
+cv.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||!zoomMode)return;
+ e.preventDefault();
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ if(pointers.size===2){
+  drag=null;
+  const pts=[...pointers.values()];
+  pinch={distance:Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),zoom};
+ }
+});
+cv.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2&&pinch&&zoomMode){
+  e.preventDefault();
+  const pts=[...pointers.values()];
+  const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+  changeZoom(pinch.zoom*d/pinch.distance);
+ }
+});
+function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null}
+cv.addEventListener('pointerup',endPointer);cv.addEventListener('pointercancel',endPointer);
+addEventListener('keydown',e=>{
+const typing=['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName);
+if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
+if(e.ctrlKey&&e.key.toLowerCase()==='d'&&!typing){e.preventDefault();$('dup').click();return}
+if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();$('dl').click();return}
+if(typing)return;
+if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del()}
+if(e.key==='Escape'){sel=-1;refresh()}
+if(sel>=0&&e.key.startsWith('Arrow')){e.preventDefault();snap();const d=e.shiftKey?10:2;if(e.key==='ArrowLeft')items[sel].x-=d;if(e.key==='ArrowRight')items[sel].x+=d;if(e.key==='ArrowUp')items[sel].y-=d;if(e.key==='ArrowDown')items[sel].y+=d;draw()}
+});
+addEventListener('paste',e=>{const files=e.clipboardData&&e.clipboardData.files;const f=files&&[...files].find(x=>x.type&&x.type.startsWith('image/'));if(f)load(f)});
+stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('over')});
+stage.addEventListener('dragleave',()=>stage.classList.remove('over'));
+stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('over');load([...e.dataTransfer.files].find(f=>f.type&&f.type.startsWith('image/')))});
+$('lang').onchange=e=>setLang(e.target.value);
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';localStorage.setItem('fsTheme',r.dataset.theme)};
+document.documentElement.dataset.theme=localStorage.getItem('fsTheme')||'dark';
+setLang(lang);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(img)draw()});
+</script>
+</body>
+</html>
